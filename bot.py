@@ -119,6 +119,24 @@ async def my_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+async def test_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not ADMIN_CHAT_ID:
+        await update.message.reply_text("ADMIN_CHAT_ID မထည့်ရသေးပါ။ Render Environment ကိုစစ်ပါ။")
+        return
+    try:
+        admin_id = int(ADMIN_CHAT_ID)
+        await context.bot.send_message(
+            chat_id=admin_id,
+            text="✅ Admin notification test အောင်မြင်ပါတယ်။ ဒီ bot က Admin ဆီ စာပို့နိုင်ပါပြီ။",
+        )
+        await update.message.reply_text("Admin test message ပို့ပြီးပါပြီ။ Admin chat ကိုစစ်ပါ။")
+    except Exception as exc:
+        logger.exception("Admin test failed (check ADMIN_CHAT_ID; error=%s)", exc)
+        await update.message.reply_text(
+            "Admin test မအောင်မြင်ပါ။ Render Logs ထဲက ‘Admin test failed’ နောက်က error ကိုစစ်ပါ။"
+        )
+
+
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -246,6 +264,7 @@ def build_app():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("myid", my_id))
+    app.add_handler(CommandHandler("testadmin", test_admin))
     app.add_handler(conversation)
     app.add_handler(CallbackQueryHandler(menu_callback))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, auto_reply))
