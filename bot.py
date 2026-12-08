@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 import sqlite3
@@ -240,6 +241,19 @@ def build_app():
     return app
 
 
+async def run_bot():
+    app = build_app()
+    await app.initialize()
+    await app.start()
+    await app.updater.start_polling(allowed_updates=Update.ALL_TYPES)
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await app.updater.stop()
+        await app.stop()
+        await app.shutdown()
+
+
 if __name__ == "__main__":
     threading.Thread(target=start_health_server, daemon=True).start()
-    build_app().run_polling(allowed_updates=Update.ALL_TYPES)
+    asyncio.run(run_bot())
