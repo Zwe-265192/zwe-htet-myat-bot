@@ -18,7 +18,7 @@ from telegram.ext import (
 )
 
 TOKEN = os.environ.get("BOT_TOKEN", "")
-ADMIN_CHAT_ID = os.environ.get("ADMIN_CHAT_ID", "")
+ADMIN_CHAT_ID = os.environ.get("ADMIN_CHAT_ID", "").strip()
 DB_PATH = os.environ.get("DB_PATH", "bot.db")
 
 ASK_NAME, ASK_PHONE, ASK_SERVICE, ASK_DETAILS, ASK_FILE = range(5)
@@ -112,6 +112,13 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+async def my_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        f"သင့် Telegram ID က {update.effective_user.id} ပါ။\n"
+        "ဒီနံပါတ်ကို Render ရဲ့ ADMIN_CHAT_ID မှာ ထည့်ပါ။"
+    )
+
+
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -187,12 +194,15 @@ async def order_file(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if ADMIN_CHAT_ID:
         try:
             await context.bot.send_message(chat_id=int(ADMIN_CHAT_ID), text=admin_text)
+            logger.info("Admin notification sent successfully for order #%s", order_id)
             if update.message.photo:
                 await context.bot.send_photo(chat_id=int(ADMIN_CHAT_ID), photo=file_id, caption=f"Order #{order_id} reference photo")
             elif update.message.document:
                 await context.bot.send_document(chat_id=int(ADMIN_CHAT_ID), document=file_id, caption=f"Order #{order_id} reference file")
-        except Exception:
-            logger.exception("Could not notify admin")
+        except Exception as exc:
+            logger.exception("Could not notify admin (check ADMIN_CHAT_ID; error=%s)", exc)
+    else:
+        logger.error("ADMIN_CHAT_ID is empty; order #%s was saved but no admin notification was sent", order_id)
 
     await update.message.reply_text(
         f"Order #{order_id} လက်ခံရရှိပါပြီ။ ကျေးဇူးတင်ပါတယ်။\nAdmin က မကြာမီ ပြန်လည်ဆက်သွယ်ပေးပါမယ်။",
@@ -235,6 +245,7 @@ def build_app():
     )
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("myid", my_id))
     app.add_handler(conversation)
     app.add_handler(CallbackQueryHandler(menu_callback))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, auto_reply))
