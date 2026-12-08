@@ -119,6 +119,14 @@ async def my_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+async def chat_id_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat = update.effective_chat
+    await update.message.reply_text(
+        f"ဒီ chat ရဲ့ Chat ID က {chat.id} ပါ။\n"
+        "Private group notification အတွက် ဒီနံပါတ်ကို Render ရဲ့ ADMIN_CHAT_ID မှာ ထည့်ပါ။"
+    )
+
+
 async def test_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not ADMIN_CHAT_ID:
         await update.message.reply_text("ADMIN_CHAT_ID မထည့်ရသေးပါ။ Render Environment ကိုစစ်ပါ။")
@@ -297,6 +305,7 @@ def build_app():
     app.add_handler(CommandHandler("prices", prices_command))
     app.add_handler(CommandHandler("contact", contact_command))
     app.add_handler(CommandHandler("myid", my_id))
+    app.add_handler(CommandHandler("chatid", chat_id_command))
     app.add_handler(CommandHandler("testadmin", test_admin))
     app.add_handler(conversation)
     app.add_handler(CallbackQueryHandler(menu_callback))
