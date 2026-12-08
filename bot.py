@@ -137,6 +137,33 @@ async def test_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
+async def begin_order(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data.clear()
+    await update.message.reply_text("Order တင်ရန် အမည်/brand အမည်ကို ရိုက်ထည့်ပေးပါ။")
+    return ASK_NAME
+
+
+async def services_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "ဝန်ဆောင်မှုများ\n\n• Logo Design\n• Facebook/Instagram Post Design\n• Banner / Poster / Flyer\n• Business Card\n• YouTube Thumbnail\n• အခြား Custom Design",
+        reply_markup=main_menu(),
+    )
+
+
+async def prices_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "ဈေးနှုန်းများ\n\nဈေးနှုန်းသည် ဒီဇိုင်းအမျိုးအစား၊ အရွယ်အစား၊ အကြိမ်ရေ နှင့် လိုအပ်ချက်ပေါ်မူတည်ပါတယ်။ တိကျတဲ့ quotation ရဖို့ /order ကိုအသုံးပြုပါ။",
+        reply_markup=main_menu(),
+    )
+
+
+async def contact_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "ဆက်သွယ်ရန်\n\nOrder တင်ပြီးနောက် admin က Telegram မှတစ်ဆင့် ပြန်လည်ဆက်သွယ်ပေးပါမယ်။",
+        reply_markup=main_menu(),
+    )
+
+
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -250,7 +277,10 @@ def build_app():
     init_db()
     app = Application.builder().token(TOKEN).build()
     conversation = ConversationHandler(
-        entry_points=[CallbackQueryHandler(menu_callback, pattern="^order$")],
+        entry_points=[
+            CallbackQueryHandler(menu_callback, pattern="^order$"),
+            CommandHandler("order", begin_order),
+        ],
         states={
             ASK_NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, order_name)],
             ASK_PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, order_phone)],
@@ -263,6 +293,9 @@ def build_app():
     )
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("services", services_command))
+    app.add_handler(CommandHandler("prices", prices_command))
+    app.add_handler(CommandHandler("contact", contact_command))
     app.add_handler(CommandHandler("myid", my_id))
     app.add_handler(CommandHandler("testadmin", test_admin))
     app.add_handler(conversation)
